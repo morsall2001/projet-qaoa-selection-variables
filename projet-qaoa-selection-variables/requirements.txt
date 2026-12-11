@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+scikit-learn
+qiskit
+qiskit-aer
+jupyter

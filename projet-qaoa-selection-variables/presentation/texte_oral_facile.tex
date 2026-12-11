@@ -1,0 +1,149 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{braket}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+
+\title{Texte de présentation orale (version simple)\\
+{\large Sélection de variables par QAOA --- partie quantique}}
+\author{Mor Sall}
+\date{Décembre 2026}
+
+\begin{document}
+\maketitle
+
+%--------------------------------------------------------------------
+\section*{Diapositive 10 : Fondements du calcul quantique}
+
+Commençons par les bases. Un bit classique vaut $0$ ou $1$. Un qubit, lui, peut être dans les
+deux états en même temps : on appelle cela une superposition.
+
+Nous utilisons trois outils. La matrice $X$ échange $0$ et $1$. La matrice $Z$ ne change pas
+$0$ et met un signe moins devant $1$. La porte de Hadamard met un qubit en superposition à
+parts égales de $0$ et de $1$.
+
+Avec plusieurs qubits, on obtient une superposition de toutes les configurations possibles.
+Quand on mesure, on obtient une seule configuration, avec une certaine probabilité.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 11 : Du QUBO à l'Hamiltonien d'Ising}
+
+Maintenant, on traduit notre problème pour l'ordinateur quantique.
+
+On associe un qubit à chaque variable. L'état $0$ veut dire « variable non choisie », et l'état
+$1$ veut dire « variable choisie ». Pour cela, on remplace $z_i$ par $(I-Z_i)/2$, qui vaut $0$
+sur l'état $0$ et $1$ sur l'état $1$.
+
+On obtient une formule appelée Hamiltonien de coût, notée $H_C$. Son idée est simple : à chaque
+configuration, elle associe son coût. Donc la meilleure combinaison de variables est celle qui
+a l'énergie la plus basse.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 12 : Initialisation et opérateurs du QAOA}
+
+L'algorithme QAOA se déroule en trois étapes.
+
+D'abord, on met tous les qubits en superposition. Toutes les combinaisons de variables ont
+alors la même chance.
+
+Ensuite, on applique l'opérateur de coût. Il marque chaque combinaison selon son coût.
+
+Enfin, on applique l'opérateur de mélange. Il fait interagir les combinaisons entre elles et
+change leurs probabilités : les bonnes combinaisons deviennent plus probables.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 13 : Circuit quantique paramétré}
+
+On répète ces deux opérateurs plusieurs fois : ce sont les couches, notées $P$.
+
+Chaque opérateur est réalisé avec des portes simples : des rotations sur chaque qubit, et des
+portes qui relient les paires de qubits.
+
+Chaque couche utilise deux angles à régler. Avec $P$ couches, on a donc $2P$ paramètres à
+choisir.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 14 : Optimisation hybride et mesures}
+
+Pour choisir ces angles, on utilise un ordinateur classique et un circuit quantique ensemble.
+
+On prépare le circuit, puis on calcule le coût moyen des résultats. L'optimiseur COBYLA change
+les angles pour faire baisser ce coût moyen. On recommence jusqu'à ce que ça ne s'améliore plus.
+
+À la fin, on mesure le circuit. Parmi les résultats qui contiennent exactement $k$ variables, on
+garde celui qui a le coût le plus bas.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 15 : Présentation du jeu de données}
+
+Passons à l'application, avec le jeu de données Breast Cancer Wisconsin. Il sert à classer des
+tumeurs en bénignes ou malignes, à partir de mesures faites sur les noyaux des cellules.
+
+Il contient $569$ observations et $30$ variables. On y trouve $212$ tumeurs malignes et $357$
+tumeurs bénignes, et aucune valeur manquante.
+
+Nous avons séparé les données en deux : $80\,\%$ pour l'apprentissage, soit $455$ observations,
+et $20\,\%$ pour le test, soit $114$ observations.
+
+Point important : la sélection des variables est faite uniquement sur les données
+d'apprentissage, pour ne pas utiliser le test.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 16 : Méthodologie et paramétrage}
+
+Voici notre expérience.
+
+Nous avons $10$ variables candidates et nous voulons en garder $4$. Cela fait $1024$
+combinaisons possibles, dont $210$ contiennent exactement $4$ variables.
+
+Nous avons d'abord cherché la meilleure combinaison en testant toutes les possibilités. Son coût
+est d'environ $2{,}627$. C'est notre référence.
+
+Ensuite, nous avons testé QAOA avec une couche, puis avec deux couches. Nous avons essayé $5$
+points de départ différents, et mesuré le circuit $4096$ fois.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 17 : Résultats de l'optimisation QAOA}
+
+Premier résultat : QAOA retrouve la meilleure solution, avec une couche comme avec deux. L'écart
+avec la référence est nul.
+
+Mais il faut regarder à quelle fréquence QAOA la trouve.
+
+Avec une couche, la meilleure solution sort $103$ fois sur $4096$, soit environ $2{,}5\,\%$ des
+mesures. Au hasard, on aurait seulement $0{,}1\,\%$. QAOA la trouve donc environ $24$ fois plus
+souvent.
+
+Avec deux couches, la meilleure solution n'apparaît qu'une seule fois : c'est moins bien que le
+hasard.
+
+Pourtant, le coût moyen est plus bas avec deux couches. Un meilleur coût moyen ne veut donc pas
+dire qu'on trouve plus souvent la meilleure solution.
+
+Dernier point : environ $31$ à $33\,\%$ des mesures donnent une combinaison valide, contre
+environ $20\,\%$ au hasard.
+
+%--------------------------------------------------------------------
+\section*{Diapositive 18 : Performances de classification}
+
+Pour vérifier que les variables choisies sont utiles, nous avons entraîné une régression
+logistique, après standardisation. La classe positive est la tumeur maligne.
+
+Avec les $30$ variables, on obtient $98{,}25\,\%$ d'accuracy. C'est notre référence.
+
+Avec $4$ variables choisies par information mutuelle, on obtient $94{,}74\,\%$. Avec nos
+$4$ variables choisies par le QUBO, on obtient aussi $94{,}74\,\%$. L'accuracy est donc
+identique.
+
+Les autres mesures sont proches : le F1-score est de $93{,}02\,\%$ pour l'information mutuelle
+et de $92{,}86\,\%$ pour le QUBO, et l'AUC est de $98{,}64\,\%$ contre $99{,}21\,\%$.
+
+Enfin, nous passons de $30$ à $4$ variables : c'est $86{,}67\,\%$ de variables en moins, pour
+une perte d'environ $3{,}5$ points d'accuracy.
+
+\end{document}

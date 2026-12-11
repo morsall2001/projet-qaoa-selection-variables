@@ -1,0 +1,144 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{braket}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+
+\title{Oral Presentation Text (Very Simple English)\\
+{\large Variable selection with QAOA --- quantum part}}
+\author{Mor Sall}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+%--------------------------------------------------------------------
+\section*{Slide 10: Basics of quantum computing}
+
+Let's start with the basics. A normal bit is $0$ or $1$. A qubit can be in both states at the
+same time. This is called a superposition.
+
+We use three tools. The matrix $X$ swaps $0$ and $1$. The matrix $Z$ does nothing to $0$ and
+puts a minus sign in front of $1$. The Hadamard gate puts a qubit in an equal mix of $0$ and
+$1$.
+
+With many qubits, we get a mix of all the possible configurations. When we measure, we get only
+one configuration, with a certain probability.
+
+%--------------------------------------------------------------------
+\section*{Slide 11: From QUBO to the Ising Hamiltonian}
+
+Now we translate our problem for the quantum computer.
+
+We give one qubit to each variable. State $0$ means ``variable not chosen''. State $1$ means
+``variable chosen''. For this, we replace $z_i$ by $(I-Z_i)/2$. It is $0$ on state $0$ and $1$
+on state $1$.
+
+We get a formula called the cost Hamiltonian, written $H_C$. Its idea is simple: it gives each
+configuration its cost. So the best combination of variables is the one with the lowest energy.
+
+%--------------------------------------------------------------------
+\section*{Slide 12: Start and operators of QAOA}
+
+The QAOA algorithm has three steps.
+
+First, we put all qubits in a superposition. All combinations of variables have the same chance.
+
+Then, we apply the cost operator. It marks each combination with its cost.
+
+Finally, we apply the mixing operator. It makes the combinations interact and changes their
+probabilities. The good combinations become more likely.
+
+%--------------------------------------------------------------------
+\section*{Slide 13: The parametrized circuit}
+
+We repeat these two operators many times. These repeats are called layers, written $P$.
+
+Each operator is built with simple gates: rotations on each qubit, and gates that link pairs of
+qubits.
+
+Each layer has two angles to set. With $P$ layers, we have $2P$ parameters to choose.
+
+%--------------------------------------------------------------------
+\section*{Slide 14: Hybrid optimization and measurement}
+
+To choose these angles, we use a normal computer and a quantum circuit together.
+
+We prepare the circuit, then we compute the average cost of the results. The optimizer COBYLA
+changes the angles to make this average cost go down. We repeat until it stops improving.
+
+At the end, we measure the circuit. Among the results with exactly $k$ variables, we keep the
+one with the lowest cost.
+
+%--------------------------------------------------------------------
+\section*{Slide 15: The dataset}
+
+Now the application. We use the Breast Cancer Wisconsin dataset. It is used to sort tumors into
+benign or malignant, using measurements of the cell nuclei.
+
+It has $569$ observations and $30$ variables. There are $212$ malignant tumors and $357$ benign
+tumors. There are no missing values.
+
+We split the data in two: $80\%$ for training, which is $455$ observations, and $20\%$ for
+testing, which is $114$ observations.
+
+An important point: we select the variables only on the training data, so we do not use the
+test data.
+
+%--------------------------------------------------------------------
+\section*{Slide 16: Method and settings}
+
+Here is our experiment.
+
+We have $10$ candidate variables and we want to keep $4$. This gives $1024$ possible
+combinations. Among them, $210$ have exactly $4$ variables.
+
+First, we looked for the best combination by testing all of them. Its cost is about $2.627$.
+This is our reference.
+
+Then, we tested QAOA with one layer, then with two layers. We tried $5$ different starting
+points, and we measured the circuit $4096$ times.
+
+%--------------------------------------------------------------------
+\section*{Slide 17: Results of the QAOA optimization}
+
+First result: QAOA finds the best solution, with one layer and with two layers. The gap with the
+reference is zero.
+
+But we must look at how often QAOA finds it.
+
+With one layer, the best solution appears $103$ times out of $4096$, about $2.5\%$ of the
+measurements. With random guessing, we would get only $0.1\%$. So QAOA finds it about $24$ times
+more often.
+
+With two layers, the best solution appears only once. This is worse than random guessing.
+
+Still, the average cost is lower with two layers. So a better average cost does not mean we find
+the best solution more often.
+
+Last point: about $31$ to $33\%$ of the measurements give a valid combination, compared to about
+$20\%$ with random guessing.
+
+%--------------------------------------------------------------------
+\section*{Slide 18: Classification performance}
+
+To check that the chosen variables are useful, we trained a logistic regression, after
+standardization. The positive class is the malignant tumor.
+
+With all $30$ variables, we get $98.25\%$ accuracy. This is our reference.
+
+With $4$ variables chosen by mutual information, we get $94.74\%$. With our $4$ variables
+chosen by the QUBO, we also get $94.74\%$. So the accuracy is the same.
+
+The other measures are close: the F1-score is $93.02\%$ for mutual information and $92.86\%$ for
+the QUBO, and the AUC is $98.64\%$ against $99.21\%$.
+
+Finally, we go from $30$ to $4$ variables. That is $86.67\%$ fewer variables, for a loss of
+about $3.5$ points of accuracy.
+
+\end{document}
